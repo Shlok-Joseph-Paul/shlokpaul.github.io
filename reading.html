@@ -32,7 +32,10 @@
         A collection of essays and papers that I enjoyed reading
       </p>
       <div class="reading-controls">
-        <button class="reading-sort" id="reading-sort" type="button" aria-pressed="false" aria-controls="reading-by-topic reading-by-date" hidden>Sort by date added</button>
+        <div class="reading-sort" id="reading-sort" role="group" aria-label="Sort reading list" hidden>
+          <button id="reading-sort-topic" type="button" aria-pressed="true" aria-controls="reading-by-topic reading-by-date">By topic</button>
+          <button id="reading-sort-date" type="button" aria-pressed="false" aria-controls="reading-by-topic reading-by-date">By date added</button>
+        </div>
         <nav class="reading-topics" id="reading-topics" aria-label="Reading topics">
           <a href="#life-perspective">Life &amp; perspective</a>
           <a href="#learning-discovery">Learning &amp; discovery</a>
@@ -544,7 +547,9 @@
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
 
-    const sortButton = document.getElementById("reading-sort");
+    const sortControls = document.getElementById("reading-sort");
+    const topicButton = document.getElementById("reading-sort-topic");
+    const dateButton = document.getElementById("reading-sort-date");
     const topicNavigation = document.getElementById("reading-topics");
     const topicView = document.getElementById("reading-by-topic");
     const dateView = document.getElementById("reading-by-date");
@@ -560,8 +565,9 @@
       .sort((first, second) => second.date.localeCompare(first.date))
       .map(({ item }) => item);
 
-    sortButton.addEventListener("click", () => {
-      const showByDate = dateView.hidden;
+    function setReadingOrder(showByDate) {
+      if (topicView.hidden === showByDate) return;
+
       if (showByDate) {
         dateList.append(...newestFirst);
       } else {
@@ -571,10 +577,13 @@
       topicNavigation.hidden = showByDate;
       topicView.hidden = showByDate;
       dateView.hidden = !showByDate;
-      sortButton.setAttribute("aria-pressed", String(showByDate));
-    });
+      topicButton.setAttribute("aria-pressed", String(!showByDate));
+      dateButton.setAttribute("aria-pressed", String(showByDate));
+    }
 
-    sortButton.hidden = false;
+    topicButton.addEventListener("click", () => setReadingOrder(false));
+    dateButton.addEventListener("click", () => setReadingOrder(true));
+    sortControls.hidden = false;
   </script>
 </body>
 </html>
