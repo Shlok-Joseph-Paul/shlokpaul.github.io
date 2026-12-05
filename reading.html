@@ -31,17 +31,20 @@
       <p class="hero-text">
         A collection of essays and papers that I enjoyed reading
       </p>
-      <nav class="reading-topics" aria-label="Reading topics">
-        <a href="#life-perspective">Life &amp; perspective</a>
-        <a href="#learning-discovery">Learning &amp; discovery</a>
-        <a href="#thinking-uncertainty">Thinking &amp; uncertainty</a>
-        <a href="#work-ambition">Work &amp; ambition</a>
-        <a href="#scientific-commercialization">Scientific commercialization</a>
-      </nav>
+      <div class="reading-controls">
+        <button class="reading-sort" id="reading-sort" type="button" aria-pressed="false" aria-controls="reading-by-topic reading-by-date" hidden>Sort by date added</button>
+        <nav class="reading-topics" id="reading-topics" aria-label="Reading topics">
+          <a href="#life-perspective">Life &amp; perspective</a>
+          <a href="#learning-discovery">Learning &amp; discovery</a>
+          <a href="#thinking-uncertainty">Thinking &amp; uncertainty</a>
+          <a href="#work-ambition">Work &amp; ambition</a>
+          <a href="#scientific-commercialization">Scientific commercialization</a>
+        </nav>
+      </div>
       <p class="reading-time-note">Reading times are approximate; papers may take longer to work through.</p>
     </section>
 
-    <section class="section narrow reading-section">
+    <section class="section narrow reading-section" id="reading-by-topic">
       <div class="reading-category-heading">
         <h2 id="life-perspective">Life &amp; perspective</h2>
       </div>
@@ -525,6 +528,13 @@
         </article>
       </div>
     </section>
+
+    <section class="section narrow reading-section" id="reading-by-date" aria-labelledby="reading-date-heading" hidden>
+      <div class="reading-category-heading">
+        <h2 id="reading-date-heading">Newest first</h2>
+      </div>
+      <div class="reading-list"></div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -533,6 +543,38 @@
 
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
+
+    const sortButton = document.getElementById("reading-sort");
+    const topicNavigation = document.getElementById("reading-topics");
+    const topicView = document.getElementById("reading-by-topic");
+    const dateView = document.getElementById("reading-by-date");
+    const dateList = dateView.querySelector(".reading-list");
+
+    const topicLists = Array.from(topicView.querySelectorAll(".reading-list"), list => ({
+      list,
+      items: Array.from(list.children)
+    }));
+    const newestFirst = topicLists
+      .flatMap(({ items }) => items)
+      .map(item => ({ item, date: item.querySelector("time.reading-added")?.dateTime || "" }))
+      .sort((first, second) => second.date.localeCompare(first.date))
+      .map(({ item }) => item);
+
+    sortButton.addEventListener("click", () => {
+      const showByDate = dateView.hidden;
+      if (showByDate) {
+        dateList.append(...newestFirst);
+      } else {
+        topicLists.forEach(({ list, items }) => list.append(...items));
+      }
+
+      topicNavigation.hidden = showByDate;
+      topicView.hidden = showByDate;
+      dateView.hidden = !showByDate;
+      sortButton.setAttribute("aria-pressed", String(showByDate));
+    });
+
+    sortButton.hidden = false;
   </script>
 </body>
 </html>

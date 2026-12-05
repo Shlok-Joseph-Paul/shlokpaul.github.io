@@ -879,14 +879,24 @@ h3 {
   padding-top: 24px;
 }
 
+.reading-controls,
 .reading-topics {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.reading-controls {
+  align-items: flex-start;
   margin-top: 24px;
 }
 
-.reading-topics a {
+.reading-topics[hidden] {
+  display: none;
+}
+
+.reading-topics a,
+.reading-sort {
   padding: 8px 14px;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
@@ -897,12 +907,21 @@ h3 {
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 
-.reading-topics a:hover {
+.reading-sort {
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.reading-topics a:hover,
+.reading-sort:hover,
+.reading-sort[aria-pressed="true"] {
   background: var(--accent-soft);
   border-color: var(--accent);
 }
 
 .reading-topics a:focus-visible,
+.reading-sort:focus-visible,
 .reading-item a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
